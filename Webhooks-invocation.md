@@ -14,20 +14,20 @@
 *    Webhook processor
 *    Failover processor
 
-### Blockchain processor (Details can be found in the Blockchain tracking section)
-    - After the blockchain processor has processed the block and found a transaction in it that involves a wallet in the system,
-    adds to a special queue for webhooks in Redis, which will be further processed by special jobs.
-    - The structure of storing webhooks in Redis is as follows
-        Since Redis stores data in the form of "key and value" and provides a queue system, we utilize these capabilities
+### 1. Blockchain processor (Details can be found in the Blockchain tracking section)
+ - After the blockchain processor has processed the block and found a transaction in it that involves a wallet in the system,
+   adds to a special queue for webhooks in Redis, which will be further processed by special jobs.
+ - The structure of storing webhooks in Redis is as follows
+   Since Redis stores data in the form of "key and value" and provides a queue system, we utilize these capabilities
 
-        1. The first queue stores information about the wallet.
-            The key will be [queue: webhook], and the value will be a json object that stores the wallet address and blockchain type.
-            It would be correct to mention that the values for the key will be unique, since this will allow webhooks to be performed for a specific
-            wallet consistently.
-        2. And the second queue stores transactions in the wallet, which needs to send a webhook. Ie the key will be [address: type: webhook],
-            and the value is the transaction hash.
+ 1. The first queue stores information about the wallet.
+ The key will be [queue: webhook], and the value will be a json object that stores the wallet address and blockchain type.
+ It would be correct to mention that the values for the key will be unique,
+ since this will allow webhooks to be performed for a specific wallet consistently.
+ 2. And the second queue stores transactions in the wallet, which needs to send a webhook. 
+ Ie the key will be [address: type: webhook], and the value is the transaction hash.
 
-### Webhook processor
+### 2. Webhook processor
     - This job wakes up each at a certain time, takes and removes (poll) _transactionally_ value from the queue in Redis (queue: webhook) and
     immediately puts it in a special list in Redis with the key [lock: webhook], and value: wallet,
     which was taken earlier, the type of blockchain and the current timestamp. This lock is needed so that data is not lost,
@@ -50,12 +50,13 @@
       That is, the time of trying to send between them each time increases in an arithmetic progression.
       To do this, each time we compare lastTryDate and tryCount
 
-    - After each cycle, if the sending of the webhook was successful, then we remove it from the queue in Redis using the key [address: type: webhook]
+    - After each cycle, if the sending of the webhook was successful,
+ then we remove it from the queue in Redis using the key [address: type: webhook]
 
     - After the end of the cycle, we find [lock: webhook] from Redis at the wallet address and blockchain type and delete,
      so as not to block this wallet and was not mistakenly processed by the Failover processor.
 
-### Failover processor
+### 3. Failover processor
     - This processor is needed in order to periodically check that the Webhook processor has not exceeded the processing time.
     This job works in the following ways:
         Takes an item from the [lock: webhook] queue in Redis, which will already be sorted by date added in descending order.
