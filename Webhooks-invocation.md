@@ -57,9 +57,10 @@
      so as not to block this wallet and was not mistakenly processed by the Failover processor.
 
 ### 3. Failover processor
-    - This processor is needed in order to periodically check that the Webhook processor has not exceeded the processing time.
-    This job works in the following ways:
-        Takes an item from the [lock: webhook] queue in Redis, which will already be sorted by date added in descending order.
-        Next, it checks that the webhook execution time for this wallet has not exceeded. If so, it will count
-        that the Webhook processor has not processed this webhook and queues it for processing [queue: webhook]
-        This processor guarantees delivery if the Webhook processor does not finish processing the webhook.
+- This processor is needed in order to periodically check that the Webhook processor has not exceeded the processing time.
+- This job works in the following ways:
+   Takes an item from the [lock: webhook] queue in Redis, which will already be sorted by date added in descending order.
+   Next, it checks that the webhook execution time for this wallet has not exceeded. 
+   If so, it will count that the Webhook processor has not processed this webhook 
+   and queues it for processing [queue: webhook]
+   This processor guarantees delivery if the Webhook processor does not finish processing the webhook.
