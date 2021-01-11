@@ -34,6 +34,7 @@ Webhook processor makes only one webhook invocation for one wallet per time. Thi
 - Webhook invocation 
 Webhook invocation algorithm is presented on following diagram:
 
+
 ### Webhook queue
 All detected transactions in blockchain processor are added to webhook queue. Webhook queue is consist from 2 parts:
 - **Wallet execution queue** contain set of objects with information about wallet attempts counter and execution timestamp. There is only one such object for wallet in queue. Task in queue can be re-scheduled (changed execution timestamp) or removed if webhooks invocated for all transactions for wallet. Queue is implemented as ZSet in Redis, adding timestamp is used as score 
@@ -44,13 +45,13 @@ Webhook invocation processor takes most closest to current timestamp task from w
 - **Webhook invocation processor execution delay** - amount of milliseconds between each processor invocation
 - **Lock time out** - amount of milliseconds to lock object in wallet queue
 - **Short time period attempts count** - max count of attempts for retry webhook invocation in short time period. Delay is equal to number of seconds taken from Fibonachi row for each attempt. Default value is 10 
-- **Long time period attempts count** - max count of attempts for retry webhook invocation in long time period. Each attempt would run once per day during specified count of days. Default value is 70. 
+- **Long time period attempts count** - max count of attempts for retry webhook invocation in long time period. Each attempt would run once per day during specified count of days. Default value is 17. 
 
 Webhook invocation executes as follows:
 - Get next task from webhook queue and lock it. If lock filed, it means that task already executed by another process, and WIP try get next task from queue
 - Get first record from transactions list associated with current wallet and invoke HTTP request
 - If HTTP response is successful (2xx HTTP response code), remove transaction from list. If list become empty, remove wallet from webhook queue and delete associated list of transactions.
-- If webhook failed, it would be re-scheduled to execute later after delay. Delay is calculated as follows: number from Fibonachi row associated with number of attempts * second. After reaching short time period attempts count, webhook would re-scheduled to run once per day. After reaching long time period attempts count, webhook invocation would be blocked for wallet
+- If webhook failed, it would be re-scheduled to execute later after delay. Delay is calculated as follows: fb(n) * second. After reaching short time period attempts count, webhook would re-scheduled to run once per day. After reaching long time period attempts count, webhook invocation would be blocked for wallet
 - If all attempts would fail, webhook task would removed from queue, list of transactions for wallet would be moved to special collection in MongoDB. Wallet's transactions would not be processed until webhook url or webhook status would be changed
 - Save webhook invocation information to MongoDB (number of attempts, last received HTTP response code, message from remote server and invocation timestamp)
 - Remove lock for wallet    
