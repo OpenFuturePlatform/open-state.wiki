@@ -5,7 +5,7 @@ After that, it is imperative to mark it as a bean, so that later your implementa
 - Blockchain processor
 - Blockchain checker
 
-**1. Blockchain processor**
+## Blockchain processor
 
 This processor wakes up at certain time with fixed delay after each execution.
 Utilizing coroutine scope, receives one random blockchain from the Redis queue, which needs to be processed.
@@ -35,7 +35,7 @@ For example, the already integrated Ethereum. In his case, there will be Ethereu
 
 [[/images/blockchain_tracking.png]]
 
-**2. Blockchain checker**
+## Blockchain checker
 
 This job wakes up at certain time with fixed delay after each execution.
 This process is needed to periodically check for new unprocessed blocks.
