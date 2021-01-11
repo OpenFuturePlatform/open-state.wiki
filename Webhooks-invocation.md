@@ -33,7 +33,7 @@ Webhook processor makes only one webhook invocation for one wallet per time. Thi
 - Webhook queue 
 - Webhook invocation 
 Webhook invocation algorithm is presented on following diagram:
-![Webhook invocation diagram](/images/webhooks_invocation_diagram.png)
+![Webhook invocation diagram](https://github.com/OpenFuturePlatform/open-state.wiki/images/webhooks_invocation_diagram.png)
 
 ### Webhook queue
 All detected transactions in blockchain processor are added to webhook queue. Webhook queue is consist from 2 parts:
