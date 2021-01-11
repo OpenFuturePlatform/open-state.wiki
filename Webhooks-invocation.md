@@ -70,7 +70,8 @@ short time period. Delay is equal to number of seconds taken from Fibonachi row 
 long time period. Each attempt would run once per day during specified count of days. Default 
 value is 17. 
 
-Webhook invocation executes as follows:
+##### Webhook invocation executes as follows:
+
 - Get next task from webhook queue and lock it. If lock filed, it means that task already 
 executed by another process, and WIP try get next task from queue
 - Get first record from transactions list associated with current wallet and invoke HTTP 
@@ -89,37 +90,8 @@ response code, message from remote server and invocation timestamp)
 - Remove lock for wallet    
 
 
-- This job wakes up each at a certain time, takes and removes (poll) transactionally 
-value from the queue in Redis (queue: webhook) and
-immediately puts it in a special list in Redis with the key[lock: webhook], and value: wallet,
-which was taken earlier, the type of blockchain and the current timestamp. This lock is needed so that data is not lost,
-since we removed earlier from the queue. And in the event of an error during processing,
-to re-queue by Failover processor
-
-- After we have received a wallet from the queue, we perform a cycle,
-  until we send all webhooks to this wallet.
-
-- We send webhooks to the wallet sequentially, and if during processing at least one of them is in timeout, 
-  or will respond negatively, it will block all others after it.
-  In this case, the processor will consider this webhook as a failed one 
-  and will re-queue the address of this webhook for reprocessing.
-  And will update the following fields for it:
-    1. tryCount - the number of attempts to send
-    2. lastTryDate - date of the last attempt to send the webhook
-
-- If during the cycle it turns out that this webhook was unsuccessful more than a certain time,
-  then we add all webhooks in the queue for the current wallet in Mongo and end the cycle, then clear the Redis.
-  And each new attempt to send is different in the interval.
-  That is, the time of trying to send between them each time increases in an arithmetic progression.
-  To do this, each time we compare lastTryDate and tryCount
-
-- After each cycle, if the sending of the webhook was successful,
-  then we remove it from the queue in Redis using the key [address: type: webhook]
-
-- After the end of the cycle, we find [lock: webhook] from Redis at the wallet address and blockchain type and delete,
-  so as not to block this wallet and was not mistakenly processed by the Failover processor.
-
 ### 3. Failover processor
+
 - This processor is needed in order to periodically check that the Webhook processor has not exceeded the processing time.
 - This job works in the following ways:
    Takes an item from the [lock: webhook] queue in Redis, which will already be sorted by date added in descending order.
