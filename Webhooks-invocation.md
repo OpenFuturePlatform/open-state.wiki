@@ -28,10 +28,10 @@
  2. And the second queue stores transactions in the wallet, which needs to send a webhook. 
  Ie the key will be [address: type: webhook], and the value is the transaction hash.
 
-### 2. Webhook processor
+#### 2. Webhook processor
 Webhook processor makes only one webhook invocation for one wallet per time. This job wakes up at certain time with fixed delay after each execution. This way allow to avoid spam and over loading of remote servers and start several instances of Open State to make webhook invocation faster. Logically architecture of webhook invocation can be divided into 2 main parts:
-* Webhook queue 
-* Webhook invocation 
+1 Webhook queue 
+2 Webhook invocation 
 Webhook invocation algorithm is presented on following diagram:
 
 [[/images/webhooks.png]]
