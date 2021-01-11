@@ -18,4 +18,4 @@ The architecture of tracking wallets provides an easy way to extend and multiple
 And it’s not only powerful from the performance perspective, but also extensible. Also it is already integrated with Ethereum.
 And in the near future it will support Bitcoin, Ethereum ERC20 tokens and BNB (Binance blockchain).
 
-![](https://user-images.githubusercontent.com/23068741/104167387-6f6f7d00-5426-11eb-9678-a3ac88a3dc4d.jpg)
+[[/images/open_state.png]]
