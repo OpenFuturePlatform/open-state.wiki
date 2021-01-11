@@ -21,6 +21,8 @@ That is, if the processor does not complete the work at the specified time, then
 Accordingly another processor will take over. This whole process is performed in a loop until this job processes
 till the last block(last> current). After iterating these operations, it is logical to release the lock for the current blockchain by deleting the value in Redis.
 
+![](https://user-images.githubusercontent.com/23068741/104173044-67680b00-542f-11eb-9351-ee06d1f41c41.png)
+
 The structure of storage in Redis is as follows:
 It is worth noting that the blockchain used below is the name of the class that inherits from the parent Blockchain class.
 For example, the already integrated Ethereum. In his case, there will be EthereumBlockchain
@@ -40,3 +42,5 @@ the last block number in the system. Also, receiving information about the last 
 If these values are not equal, then we update the value of the last block in Redis for a blockchain. And also adding the current
 blockchain in the queue in Redis, so that the Blockchain processor will be processed later. Otherwise, if these values are equal,
 then we simply end the processing current blockchain, since we already know the current block number and there is no need to trigger Redis.
+
+![](https://user-images.githubusercontent.com/23068741/104173122-836bac80-542f-11eb-9a6b-debb64b960a4.png)
