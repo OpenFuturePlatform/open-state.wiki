@@ -24,6 +24,7 @@ till the last block(last> current). After iterating these operations, it is logi
 ![](https://user-images.githubusercontent.com/23068741/104173044-67680b00-542f-11eb-9351-ee06d1f41c41.png)
 
 The structure of storage in Redis is as follows:
+
 It is worth noting that the blockchain used below is the name of the class that inherits from the parent Blockchain class.
 For example, the already integrated Ethereum. In his case, there will be EthereumBlockchain
 
