@@ -37,6 +37,8 @@ overloading of remote servers and start several instances of Open State to make 
  faster. Logically architecture of webhook invocation can be divided into 2 main parts:
 * Webhook queue 
 * Webhook invocation 
+
+
 Webhook invocation algorithm is presented on following diagram:
 
 [[/images/webhooks.png]]
