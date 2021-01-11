@@ -28,33 +28,64 @@
  2. And the second queue stores transactions in the wallet, which needs to send a webhook. 
  Ie the key will be [address: type: webhook], and the value is the transaction hash.
 
+
 #### 2. Webhook processor
-Webhook processor makes only one webhook invocation for one wallet per time. This job wakes up at certain time with fixed delay after each execution. This way allow to avoid spam and over loading of remote servers and start several instances of Open State to make webhook invocation faster. Logically architecture of webhook invocation can be divided into 2 main parts:
-1 Webhook queue 
-2 Webhook invocation 
+
+Webhook processor makes only one webhook invocation for one wallet per time. This job wakes up
+ at certain time with fixed delay after each execution. This way allow to avoid spam and 
+overloading of remote servers and start several instances of Open State to make webhook invocation
+ faster. Logically architecture of webhook invocation can be divided into 2 main parts:
+* Webhook queue 
+* Webhook invocation 
 Webhook invocation algorithm is presented on following diagram:
 
 [[/images/webhooks.png]]
 
+
 #### Webhook queue
-All detected transactions in blockchain processor are added to webhook queue. Webhook queue is consist from 2 parts:
-- **Wallet execution queue** contain set of objects with information about wallet attempts counter and execution timestamp. There is only one such object for wallet in queue. Task in queue can be re-scheduled (changed execution timestamp) or removed if webhooks invocated for all transactions for wallet. Queue is implemented as ZSet in Redis, adding timestamp is used as score 
-- **List of transactions** is created for each wallet in queue. It implemented as list in Redis. All transactions from blockchain processor are added to end of list. Processed transactions are removed from list, processing starts from first record in list.
+
+All detected transactions in blockchain processor are added to webhook queue. Webhook queue is 
+consist from 2 parts:
+- **Wallet execution queue** contain set of objects with information about wallet attempts counter
+ and execution timestamp. There is only one such object for wallet in queue. Task in queue can be
+ re-scheduled (changed execution timestamp) or removed if webhooks invocated for all transactions
+ for wallet. Queue is implemented as ZSet in Redis, adding timestamp is used as score 
+- **List of transactions** is created for each wallet in queue. It implemented as list in Redis. 
+All transactions from blockchain processor are added to end of list. Processed transactions are
+ removed from list, processing starts from first record in list.
  
+
 #### Webhook invocation 
-Webhook invocation processor takes most closest to current timestamp task from webhooks queue and try to execute it. Every task would executed. It would retry task execution if webhook invocation fail. Webhook invocation processor can be configured with following properties:
-- **Webhook invocation processor execution delay** - amount of milliseconds between each processor invocation
+
+Webhook invocation processor takes most closest to current timestamp task from webhooks queue and 
+try to execute it. Every task would executed. It would retry task execution if webhook invocation
+ fail. Webhook invocation processor can be configured with following properties:
+- **Webhook invocation processor execution delay** - amount of milliseconds between each 
+processor invocation
 - **Lock time out** - amount of milliseconds to lock object in wallet queue
-- **Short time period attempts count** - max count of attempts for retry webhook invocation in short time period. Delay is equal to number of seconds taken from Fibonachi row for each attempt. Default value is 10 
-- **Long time period attempts count** - max count of attempts for retry webhook invocation in long time period. Each attempt would run once per day during specified count of days. Default value is 17. 
+- **Short time period attempts count** - max count of attempts for retry webhook invocation in 
+short time period. Delay is equal to number of seconds taken from Fibonachi row for each attempt.
+ Default value is 10 
+- **Long time period attempts count** - max count of attempts for retry webhook invocation in 
+long time period. Each attempt would run once per day during specified count of days. Default 
+value is 17. 
 
 Webhook invocation executes as follows:
-- Get next task from webhook queue and lock it. If lock filed, it means that task already executed by another process, and WIP try get next task from queue
-- Get first record from transactions list associated with current wallet and invoke HTTP request
-- If HTTP response is successful (2xx HTTP response code), remove transaction from list. If list become empty, remove wallet from webhook queue and delete associated list of transactions.
-- If webhook failed, it would be re-scheduled to execute later after delay. Delay is calculated as follows: fb(n) * second. After reaching short time period attempts count, webhook would re-scheduled to run once per day. After reaching long time period attempts count, webhook invocation would be blocked for wallet
-- If all attempts would fail, webhook task would removed from queue, list of transactions for wallet would be moved to special collection in MongoDB. Wallet's transactions would not be processed until webhook url or webhook status would be changed
-- Save webhook invocation information to MongoDB (number of attempts, last received HTTP response code, message from remote server and invocation timestamp)
+- Get next task from webhook queue and lock it. If lock filed, it means that task already 
+executed by another process, and WIP try get next task from queue
+- Get first record from transactions list associated with current wallet and invoke HTTP 
+request
+- If HTTP response is successful (2xx HTTP response code), remove transaction from list. 
+If list become empty, remove wallet from webhook queue and delete associated list of transactions.
+- If webhook failed, it would be re-scheduled to execute later after delay. Delay is calculated 
+as follows: fb(n) * second. After reaching short time period attempts count, webhook would 
+re-scheduled to run once per day. After reaching long time period attempts count, webhook 
+invocation would be blocked for wallet
+- If all attempts would fail, webhook task would removed from queue, list of transactions for 
+wallet would be moved to special collection in MongoDB. Wallet's transactions would not be 
+processed until webhook url or webhook status would be changed
+- Save webhook invocation information to MongoDB (number of attempts, last received HTTP 
+response code, message from remote server and invocation timestamp)
 - Remove lock for wallet    
 
 
