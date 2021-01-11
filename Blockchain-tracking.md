@@ -2,6 +2,8 @@ The architecture of the wallet tracking in OPEN State is implemented in such a w
 To do this, you just need to create your own class and inherit from Blockchain and implement its methods.
 After that, it is imperative to mark it as a bean, so that later your implementation will be noticed by the Spring context.
 
+There are two jobs involved in wallet tracking:
+
 - Blockchain processor
 - Blockchain checker
 
