@@ -107,13 +107,14 @@ Webhook payload would be send via HTTP POST request and include the following da
 Transaction object would include the following data:
 - **hah** - transaction hash
 - **blockHash** - hash of block
-- ** blockHeight** - height of block
+- **blockHeight** - height of block
 - **amount** - amount of transaction
 - **date** - date of transaction
 - **to** -  address of receiver  wallet
 - **from** - address of sender wallet
 
 Example of payload:
+    
 `{
   "blockchain": "Ethereum",
   "walletAddress": "0x9D86b1B2554ec410ecCFfBf111A6994910111340",
