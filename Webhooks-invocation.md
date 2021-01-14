@@ -97,6 +97,15 @@ processed until webhook url or webhook status would be changed
 response code, message from remote server and invocation timestamp)
 - Remove lock for wallet    
 
+#### Webhook invocation payload
+
+Webhook payload would be send via HTTP POST request and include the following data:
+- **blockchain** - Name of blockchain
+- **walletAddress** - Address of wallet that received transation
+- **transaction** - information about transaction
+
+Transaction object would include the following data:
+- **h
 
 ### Failover processor
 
