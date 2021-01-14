@@ -101,11 +101,33 @@ response code, message from remote server and invocation timestamp)
 
 Webhook payload would be send via HTTP POST request and include the following data:
 - **blockchain** - Name of blockchain
-- **walletAddress** - Address of wallet that received transation
+- **walletAddress** - Address of wallet that received transaction
 - **transaction** - information about transaction
 
 Transaction object would include the following data:
-- **h
+- **hah** - transaction hash
+- **blockHash** - hash of block
+- ** blockHeight** - height of block
+- **amount** - amount of transaction
+- **date** - date of transaction
+- **to** -  address of receiver  wallet
+- **from** - address of sender wallet
+
+Example of payload:
+`{
+  "blockchain": "Ethereum",
+  "walletAddress": "0x9D86b1B2554ec410ecCFfBf111A6994910111340",
+  "transaction": {
+    "hash": "0x9D86b1B2554ec410ecCFfBf111A6994910111340",
+    "blockHash": "0x3aabcf5ca3ec5e459d9aa1314d67c6595beac810",
+    "blockHeight": 124414145,
+    "amount": 0.314141,
+    "date": "2020-01-12T00:22:43.511Z",
+    "to": "0x9D86b1B2554ec410ecCFfBf111A6994910111340",
+    "from": "0x3aabcf5ca3ec5e459d9aa1314d67c6595beac810"
+  }
+}`
+
 
 ### Failover processor
 
